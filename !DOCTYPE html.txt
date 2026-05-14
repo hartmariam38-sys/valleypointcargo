@@ -1,0 +1,1012 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ShipFlow - Express Shipping Service</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background: #f8f9fa;
+        }
+
+        /* ===== NAVIGATION ===== */
+        nav {
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            padding: 1rem 0;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .nav-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 2rem;
+        }
+
+        .logo {
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: white;
+        }
+
+        nav ul {
+            list-style: none;
+            display: flex;
+            gap: 2rem;
+        }
+
+        nav a {
+            color: white;
+            text-decoration: none;
+            transition: color 0.3s;
+            cursor: pointer;
+        }
+
+        nav a:hover {
+            color: #4CAF50;
+        }
+
+        /* ===== HERO SECTION ===== */
+        .hero {
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            color: white;
+            padding: 80px 20px;
+            text-align: center;
+        }
+
+        .hero h1 {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+        }
+
+        .hero p {
+            font-size: 1.2rem;
+            margin-bottom: 2rem;
+            opacity: 0.9;
+        }
+
+        /* ===== CONTAINER ===== */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        /* ===== TABS ===== */
+        .tabs {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 2rem;
+            border-bottom: 2px solid #ddd;
+        }
+
+        .tab-btn {
+            padding: 12px 24px;
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 1rem;
+            color: #666;
+            border-bottom: 3px solid transparent;
+            transition: all 0.3s;
+        }
+
+        .tab-btn.active {
+            color: #2a5298;
+            border-bottom-color: #2a5298;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        /* ===== SHIPPING FORM ===== */
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        label {
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+            color: #333;
+        }
+
+        input, select, textarea {
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+            font-size: 1rem;
+            transition: border-color 0.3s;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: #2a5298;
+            background: #f0f5ff;
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        /* ===== BUTTONS ===== */
+        .btn {
+            background: linear-gradient(135deg, #4CAF50 0%, #45a049 100%);
+            color: white;
+            padding: 12px 30px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: transform 0.2s, box-shadow 0.2s;
+            font-weight: 600;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(76, 175, 80, 0.3);
+        }
+
+        .btn-secondary {
+            background: linear-gradient(135deg, #2a5298 0%, #1e3c72 100%);
+        }
+
+        .btn-secondary:hover {
+            box-shadow: 0 5px 15px rgba(42, 82, 152, 0.3);
+        }
+
+        /* ===== TRACKING RESULT ===== */
+        .tracking-result {
+            background: white;
+            padding: 2rem;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            margin-top: 2rem;
+            display: none;
+        }
+
+        .tracking-result.show {
+            display: block;
+        }
+
+        .tracking-code {
+            background: linear-gradient(135deg, #4CAF50 0%, #45a049 100%);
+            color: white;
+            padding: 2rem;
+            border-radius: 8px;
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .tracking-code h3 {
+            font-size: 0.9rem;
+            opacity: 0.9;
+            margin-bottom: 0.5rem;
+        }
+
+        .code {
+            font-size: 2rem;
+            font-weight: bold;
+            letter-spacing: 2px;
+            font-family: 'Courier New', monospace;
+            word-break: break-all;
+        }
+
+        .copy-btn {
+            background: white;
+            color: #4CAF50;
+            padding: 8px 16px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            margin-top: 1rem;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .copy-btn:hover {
+            background: #f0f0f0;
+        }
+
+        .copy-btn.copied {
+            background: #4CAF50;
+            color: white;
+        }
+
+        /* ===== TRACKING TIMELINE ===== */
+        .tracking-timeline {
+            margin-top: 2rem;
+        }
+
+        .timeline-item {
+            display: flex;
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+            padding-left: 2rem;
+            border-left: 3px solid #ddd;
+            position: relative;
+        }
+
+        .timeline-item::before {
+            content: '';
+            width: 15px;
+            height: 15px;
+            background: #4CAF50;
+            border-radius: 50%;
+            position: absolute;
+            left: -9px;
+            top: 0;
+        }
+
+        .timeline-item.pending::before {
+            background: #ff9800;
+        }
+
+        .timeline-item.delivered::before {
+            background: #2196F3;
+        }
+
+        .timeline-date {
+            color: #666;
+            font-size: 0.9rem;
+        }
+
+        .timeline-status {
+            font-weight: 600;
+            color: #333;
+        }
+
+        /* ===== TRACK FORM ===== */
+        .track-form {
+            background: white;
+            padding: 2rem;
+            border-radius: 8px;
+            max-width: 500px;
+            margin: 0 auto;
+        }
+
+        .track-form h2 {
+            margin-bottom: 1.5rem;
+            color: #333;
+        }
+
+        /* ===== FEATURES ===== */
+        .features {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 2rem;
+            margin: 3rem 0;
+        }
+
+        .feature-box {
+            background: white;
+            padding: 2rem;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            text-align: center;
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+
+        .feature-box:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 5px 20px rgba(0,0,0,0.15);
+        }
+
+        .feature-icon {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+        }
+
+        .feature-box h3 {
+            color: #2a5298;
+            margin-bottom: 0.5rem;
+        }
+
+        /* ===== PRICING ===== */
+        .pricing {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 2rem;
+            margin: 2rem 0;
+        }
+
+        .price-card {
+            background: white;
+            padding: 2rem;
+            border-radius: 8px;
+            text-align: center;
+            border: 2px solid #ddd;
+            transition: all 0.3s;
+        }
+
+        .price-card:hover {
+            border-color: #2a5298;
+            box-shadow: 0 5px 20px rgba(42, 82, 152, 0.2);
+        }
+
+        .price-card h3 {
+            color: #2a5298;
+            margin-bottom: 1rem;
+        }
+
+        .price {
+            font-size: 2.5rem;
+            color: #4CAF50;
+            font-weight: bold;
+            margin: 1rem 0;
+        }
+
+        .price small {
+            font-size: 1rem;
+            color: #666;
+        }
+
+        .features-list {
+            text-align: left;
+            margin: 1.5rem 0;
+            font-size: 0.95rem;
+        }
+
+        .features-list li {
+            margin: 0.5rem 0;
+            color: #666;
+        }
+
+        /* ===== FOOTER ===== */
+        footer {
+            background: #1e3c72;
+            color: white;
+            text-align: center;
+            padding: 2rem;
+            margin-top: 3rem;
+        }
+
+        /* ===== STATUS BADGE ===== */
+        .status-badge {
+            display: inline-block;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            margin: 1rem 0;
+        }
+
+        .status-delivered {
+            background: #c8e6c9;
+            color: #2e7d32;
+        }
+
+        .status-in-transit {
+            background: #ffe0b2;
+            color: #e65100;
+        }
+
+        .status-pending {
+            background: #e1bee7;
+            color: #6a1b9a;
+        }
+
+        /* ===== RESPONSIVE ===== */
+        @media (max-width: 768px) {
+            .nav-container {
+                flex-direction: column;
+                gap: 1rem;
+            }
+
+            nav ul {
+                flex-direction: column;
+                gap: 0.5rem;
+            }
+
+            .hero h1 {
+                font-size: 2rem;
+            }
+
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .tabs {
+                flex-wrap: wrap;
+            }
+        }
+
+        .success-message {
+            background: #c8e6c9;
+            color: #2e7d32;
+            padding: 1rem;
+            border-radius: 5px;
+            margin-bottom: 1.5rem;
+            display: none;
+        }
+
+        .success-message.show {
+            display: block;
+        }
+
+        .shipment-details {
+            background: #f8f9fa;
+            padding: 1.5rem;
+            border-radius: 5px;
+            margin-bottom: 2rem;
+        }
+
+        .detail-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 0.8rem 0;
+            border-bottom: 1px solid #ddd;
+        }
+
+        .detail-label {
+            font-weight: 600;
+            color: #333;
+        }
+
+        .detail-value {
+            color: #666;
+        }
+    </style>
+</head>
+<body>
+    <!-- ===== NAVIGATION ===== -->
+    <nav>
+        <div class="nav-container">
+            <div class="logo">📦 ShipFlow</div>
+            <ul>
+                <li><a onclick="showTab('shipping')">Ship Now</a></li>
+                <li><a onclick="showTab('track')">Track Package</a></li>
+                <li><a onclick="showTab('pricing')">Pricing</a></li>
+                <li><a onclick="showTab('about')">About</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- ===== HERO SECTION ===== -->
+    <section class="hero">
+        <h1>Fast & Reliable Shipping</h1>
+        <p>Ship anywhere, anytime with real-time tracking</p>
+    </section>
+
+    <!-- ===== MAIN CONTENT ===== -->
+    <div class="container">
+        <!-- TABS -->
+        <div class="tabs">
+            <button class="tab-btn active" onclick="switchTab('shipping')">📦 Create Shipment</button>
+            <button class="tab-btn" onclick="switchTab('track')">🔍 Track Package</button>
+            <button class="tab-btn" onclick="switchTab('pricing')">💰 Pricing</button>
+            <button class="tab-btn" onclick="switchTab('about')">ℹ️ About Us</button>
+        </div>
+
+        <!-- ===== TAB 1: SHIPPING ===== -->
+        <div id="shipping" class="tab-content active">
+            <div class="success-message" id="successMessage">
+                ✅ Shipment created successfully!
+            </div>
+
+            <h2>Create Your Shipment</h2>
+            
+            <form id="shippingForm">
+                <h3 style="margin-top: 2rem; margin-bottom: 1rem; color: #2a5298;">Sender Information</h3>
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="senderName">Full Name *</label>
+                        <input type="text" id="senderName" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="senderEmail">Email Address *</label>
+                        <input type="email" id="senderEmail" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="senderPhone">Phone Number *</label>
+                        <input type="tel" id="senderPhone" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="senderAddress">Street Address *</label>
+                        <input type="text" id="senderAddress" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="senderCity">City *</label>
+                        <input type="text" id="senderCity" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="senderZip">Postal Code *</label>
+                        <input type="text" id="senderZip" required>
+                    </div>
+                </div>
+
+                <h3 style="margin-top: 2rem; margin-bottom: 1rem; color: #2a5298;">Recipient Information</h3>
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="recipientName">Full Name *</label>
+                        <input type="text" id="recipientName" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="recipientEmail">Email Address *</label>
+                        <input type="email" id="recipientEmail" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="recipientPhone">Phone Number *</label>
+                        <input type="tel" id="recipientPhone" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="recipientAddress">Street Address *</label>
+                        <input type="text" id="recipientAddress" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="recipientCity">City *</label>
+                        <input type="text" id="recipientCity" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="recipientZip">Postal Code *</label>
+                        <input type="text" id="recipientZip" required>
+                    </div>
+                </div>
+
+                <h3 style="margin-top: 2rem; margin-bottom: 1rem; color: #2a5298;">Package Details</h3>
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="weight">Weight (kg) *</label>
+                        <input type="number" id="weight" step="0.1" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="length">Length (cm) *</label>
+                        <input type="number" id="length" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="width">Width (cm) *</label>
+                        <input type="number" id="width" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="height">Height (cm) *</label>
+                        <input type="number" id="height" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="shippingType">Shipping Type *</label>
+                        <select id="shippingType" required>
+                            <option value="">Select Type</option>
+                            <option value="standard">Standard (5-7 days)</option>
+                            <option value="express">Express (2-3 days)</option>
+                            <option value="overnight">Overnight</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="contents">Package Contents *</label>
+                        <input type="text" id="contents" placeholder="e.g., Electronics, Clothing" required>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="notes">Special Instructions</label>
+                    <textarea id="notes" placeholder="Any special handling instructions?"></textarea>
+                </div>
+
+                <button type="submit" class="btn">Generate Tracking Code</button>
+            </form>
+
+            <!-- TRACKING RESULT -->
+            <div class="tracking-result" id="trackingResult">
+                <div class="tracking-code">
+                    <h3>YOUR TRACKING CODE</h3>
+                    <div class="code" id="trackingCode"></div>
+                    <button class="copy-btn" onclick="copyToClipboard()">📋 Copy Code</button>
+                </div>
+
+                <div class="shipment-details">
+                    <h3 style="margin-bottom: 1rem; color: #2a5298;">Shipment Details</h3>
+                    <div class="detail-row">
+                        <span class="detail-label">From:</span>
+                        <span class="detail-value" id="detailFrom"></span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="detail-label">To:</span>
+                        <span class="detail-value" id="detailTo"></span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="detail-label">Weight:</span>
+                        <span class="detail-value" id="detailWeight"></span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="detail-label">Shipping Type:</span>
+                        <span class="detail-value" id="detailType"></span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="detail-label">Status:</span>
+                        <span class="detail-value" id="detailStatus"></span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="detail-label">Estimated Delivery:</span>
+                        <span class="detail-value" id="detailDelivery"></span>
+                    </div>
+                </div>
+
+                <div class="tracking-timeline">
+                    <h3 style="margin-bottom: 1.5rem; color: #2a5298;">Tracking Timeline</h3>
+                    <div class="timeline-item">
+                        <div>
+                            <div class="timeline-status">Order Placed</div>
+                            <div class="timeline-date">Today</div>
+                        </div>
+                    </div>
+                    <div class="timeline-item pending">
+                        <div>
+                            <div class="timeline-status">In Processing</div>
+                            <div class="timeline-date">Estimated tomorrow</div>
+                        </div>
+                    </div>
+                    <div class="timeline-item pending">
+                        <div>
+                            <div class="timeline-status">In Transit</div>
+                            <div class="timeline-date" id="transitDate"></div>
+                        </div>
+                    </div>
+                    <div class="timeline-item pending">
+                        <div>
+                            <div class="timeline-status">Out for Delivery</div>
+                            <div class="timeline-date" id="outForDeliveryDate"></div>
+                        </div>
+                    </div>
+                    <div class="timeline-item pending">
+                        <div>
+                            <div class="timeline-status">Delivered</div>
+                            <div class="timeline-date" id="deliveredDate"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ===== TAB 2: TRACKING ===== -->
+        <div id="track" class="tab-content">
+            <div class="track-form">
+                <h2>Track Your Package</h2>
+                <div class="form-group" style="margin-bottom: 1.5rem;">
+                    <label for="trackingCodeInput">Enter Tracking Code</label>
+                    <input type="text" id="trackingCodeInput" placeholder="e.g., SHP20240001">
+                </div>
+                <button class="btn btn-secondary" onclick="trackPackage()" style="width: 100%;">Search</button>
+            </div>
+
+            <div id="trackingDetails" class="tracking-result"></div>
+        </div>
+
+        <!-- ===== TAB 3: PRICING ===== -->
+        <div id="pricing" class="tab-content">
+            <h2>Our Pricing Plans</h2>
+            <div class="pricing">
+                <div class="price-card">
+                    <h3>📦 Standard Shipping</h3>
+                    <p>5-7 business days</p>
+                    <div class="price">$5.99<small>/lb</small></div>
+                    <ul class="features-list">
+                        <li>✅ Real-time tracking</li>
+                        <li>✅ Domestic shipping</li>
+                        <li>✅ Basic insurance</li>
+                        <li>✅ Email notifications</li>
+                    </ul>
+                    <button class="btn">Select Plan</button>
+                </div>
+
+                <div class="price-card">
+                    <h3>⚡ Express Shipping</h3>
+                    <p>2-3 business days</p>
+                    <div class="price">$12.99<small>/lb</small></div>
+                    <ul class="features-list">
+                        <li>✅ Real-time tracking</li>
+                        <li>✅ Domestic & International</li>
+                        <li>✅ Full insurance</li>
+                        <li>✅ SMS notifications</li>
+                    </ul>
+                    <button class="btn">Select Plan</button>
+                </div>
+
+                <div class="price-card">
+                    <h3>🚀 Overnight Shipping</h3>
+                    <p>Next business day</p>
+                    <div class="price">$24.99<small>/lb</small></div>
+                    <ul class="features-list">
+                        <li>✅ Real-time tracking</li>
+                        <li>✅ Worldwide delivery</li>
+                        <li>✅ Premium insurance</li>
+                        <li>✅ 24/7 support</li>
+                    </ul>
+                    <button class="btn">Select Plan</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ===== TAB 4: ABOUT ===== -->
+        <div id="about" class="tab-content">
+            <h2>About ShipFlow</h2>
+            <p>
+                ShipFlow is your trusted partner for reliable, fast, and affordable shipping solutions. 
+                Since 2020, we've been helping thousands of businesses and individuals ship their packages 
+                with confidence.
+            </p>
+
+            <h3 style="margin-top: 2rem; margin-bottom: 1rem; color: #2a5298;">Why Choose Us?</h3>
+            <div class="features">
+                <div class="feature-box">
+                    <div class="feature-icon">🚚</div>
+                    <h3>Fast Delivery</h3>
+                    <p>Multiple shipping options to get your package there on time.</p>
+                </div>
+                <div class="feature-box">
+                    <div class="feature-icon">📍</div>
+                    <h3>Real-time Tracking</h3>
+                    <p>Know exactly where your package is at every moment.</p>
+                </div>
+                <div class="feature-box">
+                    <div class="feature-icon">🛡️</div>
+                    <h3>Insured Shipments</h3>
+                    <p>Your packages are protected with comprehensive insurance coverage.</p>
+                </div>
+                <div class="feature-box">
+                    <div class="feature-icon">💰</div>
+                    <h3>Affordable Rates</h3>
+                    <p>Competitive pricing without compromising on quality.</p>
+                </div>
+                <div class="feature-box">
+                    <div class="feature-icon">👥</div>
+                    <h3>24/7 Support</h3>
+                    <p>Our dedicated team is always ready to help you.</p>
+                </div>
+                <div class="feature-box">
+                    <div class="feature-icon">🌍</div>
+                    <h3>Global Reach</h3>
+                    <p>Ship to over 220 countries and territories worldwide.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== FOOTER ===== -->
+    <footer>
+        <p>&copy; 2024 ShipFlow. All rights reserved. | Contact: support@shipflow.com | Phone: 1-800-SHIP-NOW</p>
+    </footer>
+
+    <!-- ===== JAVASCRIPT ===== -->
+    <script>
+        // Sample tracking data database
+        const trackingDatabase = {};
+
+        // Generate unique tracking code
+        function generateTrackingCode() {
+            const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+            let code = 'SHP';
+            const date = new Date().getTime().toString().slice(-8);
+            const random = Math.random().toString(36).substring(2, 8).toUpperCase();
+            return code + date + random;
+        }
+
+        // Calculate delivery date based on shipping type
+        function calculateDeliveryDate(shippingType) {
+            const today = new Date();
+            let days = 0;
+
+            if (shippingType === 'standard') days = 7;
+            else if (shippingType === 'express') days = 3;
+            else if (shippingType === 'overnight') days = 1;
+
+            today.setDate(today.getDate() + days);
+            return today.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
+        }
+
+        // Switch tabs
+        function switchTab(tabName) {
+            const tabs = document.querySelectorAll('.tab-content');
+            const buttons = document.querySelectorAll('.tab-btn');
+
+            tabs.forEach(tab => tab.classList.remove('active'));
+            buttons.forEach(btn => btn.classList.remove('active'));
+
+            document.getElementById(tabName).classList.add('active');
+            event.target.classList.add('active');
+        }
+
+        // Handle shipping form submission
+        document.getElementById('shippingForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+
+            const trackingCode = generateTrackingCode();
+            const shippingType = document.getElementById('shippingType').value;
+            const deliveryDate = calculateDeliveryDate(shippingType);
+
+            // Store in database
+            trackingDatabase[trackingCode] = {
+                senderName: document.getElementById('senderName').value,
+                senderCity: document.getElementById('senderCity').value,
+                recipientName: document.getElementById('recipientName').value,
+                recipientCity: document.getElementById('recipientCity').value,
+                weight: document.getElementById('weight').value,
+                shippingType: shippingType,
+                contents: document.getElementById('contents').value,
+                status: 'in_processing',
+                createdDate: new Date().toLocaleDateString(),
+                deliveryDate: deliveryDate
+            };
+
+            // Display result
+            displayTrackingResult(trackingCode);
+
+            // Show success message
+            document.getElementById('successMessage').classList.add('show');
+            setTimeout(() => {
+                document.getElementById('successMessage').classList.remove('show');
+            }, 5000);
+        });
+
+        // Display tracking result
+        function displayTrackingResult(code) {
+            const data = trackingDatabase[code];
+            
+            document.getElementById('trackingCode').textContent = code;
+            document.getElementById('detailFrom').textContent = `${data.senderName}, ${data.senderCity}`;
+            document.getElementById('detailTo').textContent = `${data.recipientName}, ${data.recipientCity}`;
+            document.getElementById('detailWeight').textContent = `${data.weight} kg`;
+            document.getElementById('detailType').textContent = data.shippingType.charAt(0).toUpperCase() + data.shippingType.slice(1);
+            document.getElementById('detailStatus').innerHTML = `<span class="status-badge status-in-transit">In Processing</span>`;
+            document.getElementById('detailDelivery').textContent = data.deliveryDate;
+
+            // Update timeline dates
+            const today = new Date();
+            const transit = new Date(today);
+            transit.setDate(transit.getDate() + 1);
+            const outDelivery = new Date(transit);
+            outDelivery.setDate(outDelivery.getDate() + (data.shippingType === 'overnight' ? 0 : 1));
+            const delivered = new Date(outDelivery);
+            delivered.setDate(delivered.getDate() + 1);
+
+            document.getElementById('transitDate').textContent = 'Est. ' + transit.toLocaleDateString();
+            document.getElementById('outForDeliveryDate').textContent = 'Est. ' + outDelivery.toLocaleDateString();
+            document.getElementById('deliveredDate').textContent = 'Est. ' + delivered.toLocaleDateString();
+
+            document.getElementById('trackingResult').classList.add('show');
+            document.getElementById('trackingResult').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // Copy tracking code
+        function copyToClipboard() {
+            const code = document.getElementById('trackingCode').textContent;
+            navigator.clipboard.writeText(code).then(() => {
+                const btn = event.target;
+                btn.textContent = '✓ Copied!';
+                btn.classList.add('copied');
+                setTimeout(() => {
+                    btn.textContent = '📋 Copy Code';
+                    btn.classList.remove('copied');
+                }, 2000);
+            });
+        }
+
+        // Track package
+        function trackPackage() {
+            const code = document.getElementById('trackingCodeInput').value.toUpperCase();
+            
+            if (!code) {
+                alert('Please enter a tracking code');
+                return;
+            }
+
+            if (!trackingDatabase[code]) {
+                alert('Tracking code not found. Please check and try again.');
+                return;
+            }
+
+            const data = trackingDatabase[code];
+            const trackingDiv = document.getElementById('trackingDetails');
+
+            let statusBadge = `<span class="status-badge status-in-transit">In Transit</span>`;
+            if (data.status === 'delivered') {
+                statusBadge = `<span class="status-badge status-delivered">Delivered</span>`;
+            }
+
+            trackingDiv.innerHTML = `
+                <div class="shipment-details">
+                    <h3 style="margin-bottom: 1rem; color: #2a5298;">Tracking: ${code}</h3>
+                    <div class="detail-row">
+                        <span class="detail-label">From:</span>
+                        <span class="detail-value">${data.senderName}, ${data.senderCity}</span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="detail-label">To:</span>
+                        <span class="detail-value">${data.recipientName}, ${data.recipientCity}</span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="detail-label">Weight:</span>
+                        <span class="detail-value">${data.weight} kg</span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="detail-label">Contents:</span>
+                        <span class="detail-value">${data.contents}</span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="detail-label">Status:</span>
+                        <span class="detail-value">${statusBadge}</span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="detail-label">Estimated Delivery:</span>
+                        <span class="detail-value">${data.deliveryDate}</span>
+                    </div>
+                </div>
+
+                <div class="tracking-timeline">
+                    <h3 style="margin-bottom: 1.5rem; color: #2a5298;">Tracking Timeline</h3>
+                    <div class="timeline-item">
+                        <div>
+                            <div class="timeline-status">Order Placed</div>
+                            <div class="timeline-date">${data.createdDate}</div>
+                        </div>
+                    </div>
+                    <div class="timeline-item">
+                        <div>
+                            <div class="timeline-status">In Processing</div>
+                            <div class="timeline-date">Processing...</div>
+                        </div>
+                    </div>
+                    <div class="timeline-item">
+                        <div>
+                            <div class="timeline-status">In Transit</div>
+                            <div class="timeline-date">On the way</div>
+                        </div>
+                    </div>
+                    <div class="timeline-item pending">
+                        <div>
+                            <div class="timeline-status">Out for Delivery</div>
+                            <div class="timeline-date">Coming soon</div>
+                        </div>
+                    </div>
+                    <div class="timeline-item pending">
+                        <div>
+                            <div class="timeline-status">Delivered</div>
+                            <div class="timeline-date">Est. ${data.deliveryDate}</div>
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            trackingDiv.classList.add('show');
+            trackingDiv.scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // Allow Enter key to search tracking
+        document.getElementById('trackingCodeInput').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                trackPackage();
+            }
+        });
+
+        // Tab navigation
+        function showTab(tabName) {
+            switchTab(tabName);
+        }
+    </script>
+</body>
+</html>
